@@ -1,3 +1,8 @@
 # Generated simulation files
 /fifo_sim
 *.vcd
+# Generated synthesis artifacts
+/synthesis/baseline/
+/synthesis/opt1/
+/synthesis/opt2/
+/synthesis/opt3/
