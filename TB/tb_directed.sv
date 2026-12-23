@@ -1,7 +1,10 @@
 `timescale 1ns/1ps
 module tb_directed;
-localparam DEPTH = 8;
-localparam WIDTH = 8;
+parameter DEPTH = 8;
+parameter WIDTH = 8;
+localparam logic [WIDTH-1:0] OVERFLOW_DATA = '1;
+localparam logic [WIDTH-1:0] RW_FULL_DATA = 8'hAC;
+localparam logic [WIDTH-1:0] RW_EMPTY_DATA = 8'hAA;
 logic clk;
 logic rst;
 logic wr_en;
@@ -54,19 +57,19 @@ assert(full==1 && dut.count==DEPTH && empty==0 && dut.wr_ptr==0 && dut.rd_ptr==0
   $error("Error: FIFO should be full");
   error_count+=1;
 end
-fifo_cycle(1, 0, 8'hFF);
+fifo_cycle(1, 0, OVERFLOW_DATA);
 assert(full==1 && dut.count==DEPTH && empty==0 && dut.wr_ptr==0 && dut.rd_ptr==0 && dout==8'h00) else begin 
-  $error("Error: FIFO should be full");
+  $error("Error: Write should not occur when FIFO is full");
   error_count+=1;
 end
-fifo_cycle(1, 1, 8'hAC);
+fifo_cycle(1, 1, RW_FULL_DATA);
 assert(full==0 && dut.count==DEPTH-1 && empty==0 && dut.wr_ptr==0 && dut.rd_ptr==1 && dout==8'h00) else begin 
-  $error("Error: FIFO should be full");
+  $error("Error: Write should be rejected and read should occur when FIFO is full");
   error_count+=1;
 end
 for(int r=1; r<DEPTH;r++) begin
   fifo_cycle(0,1,0);
-  if(dout !== r) begin
+  if(dout !== WIDTH'(r)) begin
     $error("Error: Expected %0d, got %0d", r, dout);
     error_count+=1;
   end
@@ -74,23 +77,23 @@ for(int r=1; r<DEPTH;r++) begin
     $display("Read %0d successfully", dout);
   end
 end
-assert(full==0 && dut.count==0 && empty==1 && dut.wr_ptr==0 && dut.rd_ptr==0 && dout==8'h07) else begin 
-  $error("Error: FIFO should be full");
+assert(full==0 && dut.count==0 && empty==1 && dut.wr_ptr==0 && dut.rd_ptr==0 && dout == WIDTH'(DEPTH - 1)) else begin 
+  $error("Error: FIFO should be empty");
   error_count+=1;
 end
 fifo_cycle(0, 1, 0);
-assert(full==0 && dut.count==0 && empty==1 && dut.wr_ptr==0 && dut.rd_ptr==0 && dout==8'h07) else begin 
-  $error("Error: FIFO should be full");
+assert(full==0 && dut.count==0 && empty==1 && dut.wr_ptr==0 && dut.rd_ptr==0 && dout == WIDTH'(DEPTH - 1)) else begin 
+  $error("Error: FIFO should be empty and dout should retain the output");
   error_count+=1;
 end
-fifo_cycle(1,1, 8'hAA);
-assert(full==0 && dut.count==1 && empty==0 && dut.wr_ptr==1 && dut.rd_ptr==0 && dout==8'h07) else begin 
-  $error("Error: FIFO should be full");
+fifo_cycle(1,1, RW_EMPTY_DATA);
+assert(full==0 && dut.count==1 && empty==0 && dut.wr_ptr==1 && dut.rd_ptr==0 && dout == WIDTH'(DEPTH - 1)) else begin 
+  $error("Error: Write should occur and read should be rejected when FIFO is empty");
   error_count+=1;
 end
 fifo_cycle(0,1,0);
-assert(full==0 && dut.count==0 && empty==1 && dut.wr_ptr==1 && dut.rd_ptr==1 && dout==8'hAA) else begin 
-  $error("Error: FIFO should be full");
+assert(full==0 && dut.count==0 && empty==1 && dut.wr_ptr==1 && dut.rd_ptr==1 && dout==RW_EMPTY_DATA) else begin 
+  $error("Error: fifo should become empty");
   error_count+=1;
 end
 $display("Total error count = %0d", error_count);
