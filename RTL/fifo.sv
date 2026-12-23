@@ -33,6 +33,7 @@ module fifo #(
   logic [WIDTH-1:0] mem[DEPTH];
   localparam int PTR_WIDTH = (DEPTH>1)? $clog2(DEPTH) : 1;
   localparam int COUNT_WIDTH = (DEPTH>1)? $clog2(DEPTH+1) : 1;
+  localparam bit USE_NATURAL_WRAP = (DEPTH>1) && ((DEPTH & (DEPTH-1)) == 0); // Check if DEPTH is a power of 2
   // Write pointer, read pointer, and occupancy count
   logic [PTR_WIDTH-1:0] wr_ptr;
   logic [PTR_WIDTH-1:0] rd_ptr;
@@ -69,10 +70,14 @@ module fifo #(
       //---------------------------------------------------
       if (wr_en && !full) begin
         mem[wr_ptr] <= din;
-        if (wr_ptr == DEPTH-1) begin
-          wr_ptr <= 0;
-        end else begin
+        if (USE_NATURAL_WRAP) begin
           wr_ptr <= wr_ptr + 1'b1;
+        end else begin
+          if (wr_ptr == DEPTH-1) begin
+            wr_ptr <= 0;
+          end else begin
+            wr_ptr <= wr_ptr + 1'b1;
+          end
         end
       end
 
