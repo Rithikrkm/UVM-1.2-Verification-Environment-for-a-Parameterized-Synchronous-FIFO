@@ -31,11 +31,12 @@ module fifo #(
 
   // FIFO memory array
   logic [WIDTH-1:0] mem[DEPTH];
-
+  localparam int PTR_WIDTH = (DEPTH>1)? $clog2(DEPTH) : 1;
+  localparam int COUNT_WIDTH = (DEPTH>1)? $clog2(DEPTH+1) : 1;
   // Write pointer, read pointer, and occupancy count
-  int wr_ptr;
-  int rd_ptr;
-  int count;
+  logic [PTR_WIDTH-1:0] wr_ptr;
+  logic [PTR_WIDTH-1:0] rd_ptr;
+  logic [COUNT_WIDTH-1:0] count;
 
   //-------------------------------------------------------
   // Sequential FIFO Operation
