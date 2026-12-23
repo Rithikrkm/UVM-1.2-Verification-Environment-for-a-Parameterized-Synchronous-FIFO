@@ -69,7 +69,11 @@ module fifo #(
       //---------------------------------------------------
       if (wr_en && !full) begin
         mem[wr_ptr] <= din;
-        wr_ptr <= (wr_ptr + 1) % DEPTH;
+        if (wr_ptr == DEPTH-1) begin
+          wr_ptr <= 0;
+        end else begin
+          wr_ptr <= wr_ptr + 1'b1;
+        end
       end
 
       //---------------------------------------------------
@@ -80,7 +84,11 @@ module fifo #(
       //---------------------------------------------------
       if (rd_en && !empty) begin
         dout <= mem[rd_ptr];
-        rd_ptr <= (rd_ptr + 1) % DEPTH;
+        if (rd_ptr == DEPTH-1) begin
+          rd_ptr <= 0;
+        end else begin
+          rd_ptr <= rd_ptr + 1'b1;
+        end
       end
 
       //---------------------------------------------------
