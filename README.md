@@ -294,6 +294,125 @@ The verification environment successfully validates FIFO functionality using con
 
 ---
 
+
+## ASIC Implementation — RTL to GDSII
+
+The parameterized synchronous FIFO was extended beyond functional verification
+to a complete ASIC physical implementation using the SKY130 130 nm technology
+and OpenROAD Flow Scripts.
+
+### Implementation Flow
+
+1. RTL design and functional verification
+2. RTL optimization and logic synthesis
+3. Pre-layout static timing analysis
+4. Floorplanning and power distribution network generation
+5. Global and detailed placement
+6. Clock Tree Synthesis (CTS)
+7. Global and detailed routing
+8. Parasitic extraction and post-layout STA
+9. GDSII generation
+10. Design Rule Checking (DRC) and Layout Versus Schematic (LVS)
+
+### RTL Optimization
+
+| RTL Version | Generic Synthesized Cells |
+|---|---:|
+| Original RTL | 538 |
+| Optimized pointer and counter widths | 262 |
+| Explicit pointer wraparound | 265 |
+| Depth-aware pointer wraparound | 263 |
+
+The final optimized RTL achieved a 51.1% reduction in generic synthesized
+cell count relative to the original implementation.
+
+### Final Implementation Results
+
+| Parameter | Result |
+|---|---:|
+| Technology | SKY130HD (130 nm) |
+| FIFO depth | 8 |
+| Data width | 8 bits |
+| Supply voltage | 1.8 V |
+| Target clock frequency | 100 MHz |
+| STA-reported maximum frequency | 318.58 MHz |
+| Post-layout setup slack | +6.86 ns |
+| Post-layout hold slack | +0.16 ns |
+| Sequential elements | 82 |
+| Occupied cell area excluding fillers | 3,764 µm² |
+| Die dimensions | 102.865 × 102.865 µm |
+| Estimated total power | 753 µW |
+| Routed wire length | 6,599 µm |
+| Detailed routing violations | 0 |
+| DRC violations | 0 |
+| LVS result | Netlists match |
+
+### Final Physical Layout
+
+![Final FIFO ASIC Layout](docs/asic/images/final_all.webp)
+
+### Clock Tree Synthesis
+
+![FIFO Clock Tree](docs/asic/images/cts_default_fifo_clk_layout.webp)
+
+### Detailed Routing
+
+![Final Routed Layout](docs/asic/images/final_routing.webp)
+
+### Critical Timing Path
+
+![Critical Timing Path](docs/asic/images/final_worst_path.webp)
+
+### Tools Used
+
+- SystemVerilog and UVM 1.2 — Functional verification
+- Icarus Verilog — Directed regression
+- GTKWave — Waveform analysis
+- Yosys — Logic synthesis
+- OpenSTA — Static timing analysis
+- OpenROAD — Physical implementation
+- OpenRCX — Parasitic extraction
+- KLayout — GDSII generation, DRC and LVS
+- SKY130 PDK — Technology libraries
+
+### Reproducing the Physical Implementation
+
+The implementation uses OpenROAD Flow Scripts through Docker.
+
+```bash
+sudo docker pull openroad/orfs:latest
+
+./physical/run_orfs.sh synth
+./physical/run_orfs.sh floorplan
+./physical/run_orfs.sh place
+./physical/run_orfs.sh cts
+./physical/run_orfs.sh route
+./physical/run_orfs.sh finish
+./physical/run_orfs.sh drc
+./physical/run_orfs.sh lvs
+```
+
+The original implementation used OpenROAD 26Q4-4490-g51b519df38 and
+Yosys 0.68. Results may vary with different versions of the Docker image.
+
+### Verification Reports
+
+- [Post-layout STA report](docs/asic/reports/6_finish.rpt)
+- [Synthesis statistics](docs/asic/reports/synth_stat.txt)
+- [CTS timing report](docs/asic/reports/4_cts_final.rpt)
+- [DRC report](docs/asic/reports/6_drc.log)
+- [LVS report](docs/asic/reports/6_lvs.log)
+
+### Implementation Scope
+
+The design achieved timing closure at the selected typical process corner
+and passed the DRC and LVS decks provided by the implementation flow.
+
+The reported frequency and power values are tool-based estimates rather
+than measured silicon results. Comprehensive multi-corner and manufacturing
+signoff are outside the current project scope.
+
+
 ## Learning Outcomes
 
 This project demonstrates practical understanding of:
@@ -310,17 +429,6 @@ This project demonstrates practical understanding of:
 * Reusable Verification Components
 * SystemVerilog Class-Based Verification
 
----
-
-## Future Enhancements
-
-* Functional Coverage
-* Coverage-Driven Verification
-* SystemVerilog Assertions (SVA) Expansion
-* Virtual Sequences
-* Directed Regression Suite
-* Overflow and Underflow Verification
-* Continuous Integration (CI) Regression Flow
 
 ---
 
