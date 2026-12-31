@@ -6,3 +6,12 @@
 /synthesis/opt1/
 /synthesis/opt2/
 /synthesis/opt3/
+# Additional generated synthesis artifacts
+/synthesis/opt3/
+/synthesis/sky130/
+
+# Generated timing reports
+/timing/*.log
+
+# Generated OpenROAD implementation files
+/physical/run/
